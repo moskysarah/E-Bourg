@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Bourg - Administration Communale (Bourgmestre)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 min-h-screen font-sans text-slate-800 dark:text-slate-100 transition-colors duration-200">
+
+    <header class="bg-white dark:bg-slate-950 text-slate-900 dark:text-white shadow-sm border-b border-slate-200 dark:border-slate-800 sticky top-0 z-50 transition-colors duration-200">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <a href="index.html" class="bg-blue-600 text-white p-2.5 rounded-xl font-black text-xl shadow-lg shadow-blue-600/20">EB</a>
+                <div>
+                    <h1 class="text-xl font-black tracking-wide">E-BOURG</h1>
+                    <p class="text-xs text-blue-600 dark:text-blue-400 font-semibold uppercase tracking-wider">Maison Communale — Espace Décisionnel</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="theme-toggle" class="p-2 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-xl transition-all" title="Changer de thème">
+                    <i id="theme-toggle-icon" class="fa-solid fa-moon text-lg"></i>
+                </button>
+                <div class="text-right">
+                    <p id="bourg-nom" class="text-sm font-bold text-slate-900 dark:text-slate-200">Chargement...</p>
+                    <p id="bourg-commune" class="text-xs text-blue-600 dark:text-blue-400 font-bold bg-blue-50 dark:bg-blue-950/50 px-2.5 py-0.5 rounded-full border border-blue-100 dark:border-blue-900 inline-block mt-0.5">Commune --</p>
+                </div>
+                <div class="h-9 w-px bg-slate-200 dark:bg-slate-800"></div>
+                <a href="#" id="logout-btn" class="text-slate-400 hover:text-red-500 transition-colors text-lg" title="Déconnexion">
+                    <i class="fa-solid fa-power-off"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 py-8 space-y-8">
+
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="bg-white dark:bg-slate-950/60 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between transition-colors duration-200">
+                <div>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Quartiers Couverts</p>
+                    <h3 id="stat-quartiers" class="text-3xl font-black text-slate-900 dark:text-white mt-1">-- / --</h3>
+                    <p class="text-xs text-emerald-600 mt-1 font-medium"><i class="fa-solid fa-circle-check"></i> Configuration active</p>
+                </div>
+                <div class="w-12 h-12 bg-blue-50 dark:bg-blue-600/10 text-blue-600 dark:text-blue-400 rounded-xl border border-blue-100 dark:border-blue-500/20 flex items-center justify-center text-xl"><i class="fa-solid fa-map-location-dot"></i></div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-950/60 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between transition-colors duration-200">
+                <div>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Rapports Centralisés</p>
+                    <h3 id="stat-rapports-recus" class="text-3xl font-black text-slate-900 dark:text-white mt-1">-- Reçus</h3>
+                    <p id="stat-rapports-attente" class="text-xs text-amber-600 mt-1 font-medium"><i class="fa-solid fa-clock"></i> -- En attente</p>
+                </div>
+                <div class="w-12 h-12 bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 rounded-xl border border-amber-100 dark:border-amber-500/20 flex items-center justify-center text-xl"><i class="fa-solid fa-folder-open"></i></div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-950/60 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between transition-colors duration-200">
+                <div>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Statut Mensuel (Hôtel de Ville)</p>
+                    <h3 class="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-2">Prêt à envoyer</h3>
+                    <p class="text-xs text-slate-400 mt-1">Synthèse consolidée prête</p>
+                </div>
+                <div class="w-12 h-12 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-xl border border-emerald-100 dark:border-emerald-500/20 flex items-center justify-center text-xl"><i class="fa-solid fa-paper-plane"></i></div>
+            </div>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <section class="lg:col-span-2 bg-white dark:bg-slate-950/40 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden transition-colors duration-200">
+                <div class="p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/80">
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white">Suivi des Rapports par Quartier</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Suivi et validation des fiches de terrain transmises par vos chefs de quartier.</p>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 dark:bg-slate-950/80 text-slate-500 dark:text-slate-400 uppercase font-bold text-[10px] tracking-wider border-b border-slate-200 dark:border-slate-800">
+                                <th class="p-4">Quartier / Objet</th>
+                                <th class="p-4">Indicateurs de Terrain Remontés</th>
+                                <th class="p-4">Statut Fichier</th>
+                                <th class="p-4 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-rapports-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm text-slate-600 dark:text-slate-300">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="space-y-6">
+                <div class="bg-white dark:bg-slate-950/40 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4 transition-colors duration-200">
+                    <div class="border-b border-slate-200 dark:border-slate-800 pb-2">
+                        <h2 class="text-base font-bold text-slate-900 dark:text-white">Validation pour le Gouverneur</h2>
+                        <p id="instruction-gouverneur" class="text-xs text-slate-500 dark:text-slate-400">Compilez les quartiers et déposez le PDF mensuel consolidé destiné à l'Hôtel de Ville.</p>
+                    </div>
+
+                    <form id="form-synthese-commune" class="space-y-4">
+                        <div class="border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-xl p-4 text-center bg-slate-50/50 dark:bg-slate-900/30">
+                            <i class="fa-solid fa-cloud-arrow-up text-2xl text-slate-300 dark:text-slate-700 mb-1"></i>
+                            <p class="text-xs font-bold text-slate-700 dark:text-slate-300">Uploader la Synthèse Signée</p>
+                            <input type="file" id="pdf-synthese" accept=".pdf" required class="block w-full text-[10px] text-slate-500 mt-2 cursor-pointer file:bg-blue-50 dark:file:bg-slate-800 file:border-0 file:py-1 file:px-3 file:rounded-lg file:font-bold file:text-blue-700 dark:file:text-blue-400">
+                        </div>
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white p-3 rounded-xl text-xs font-bold shadow-md shadow-emerald-600/10 transition-all flex justify-center items-center space-x-2">
+                            <i class="fa-solid fa-check-double"></i>
+                            <span>Clôturer et Envoyer le Mensuel</span>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+        </div>
+
+    </main>
+
+    <script>
+        // ========================================================
+        // --- LOGIQUE THÈME DARK/LIGHT ---
+        // ========================================================
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeToggleIcon = document.getElementById('theme-toggle-icon');
+        const htmlElement = document.documentElement;
+
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            htmlElement.classList.add('dark');
+            themeToggleIcon.classList.replace('fa-moon', 'fa-sun');
+        } else {
+            htmlElement.classList.remove('dark');
+            themeToggleIcon.classList.replace('fa-sun', 'fa-moon');
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            if (htmlElement.classList.contains('dark')) {
+                htmlElement.classList.remove('dark');
+                themeToggleIcon.classList.replace('fa-sun', 'fa-moon');
+                localStorage.setItem('theme', 'light');
+            } else {
+                htmlElement.classList.add('dark');
+                themeToggleIcon.classList.replace('fa-moon', 'fa-sun');
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+
+        // ========================================================
+        // --- LOGIQUE DYNAMIQUE & COMMUNICATIONS TEMPS RÉEL ---
+        // ========================================================
+
+        const connectedUser = JSON.parse(localStorage.getItem('user'));
+
+        if (!connectedUser || connectedUser.role !== 'bourgmestre') {
+            alert("Accès refusé. Veuillez vous connecter.");
+            window.location.href = 'index.html';
+        }
+
+        // Connexion sécurisée sur l'IP directe
+        const socket = io('http://127.0.0.1:3000');
+
+        if (connectedUser && connectedUser.role === 'bourgmestre') {
+            socket.emit('join_role_room', 'bourgmestre');
+        }
+
+        document.getElementById('bourg-nom').innerText = connectedUser.nom_complet || "M. le Bourgmestre";
+        document.getElementById('bourg-commune').innerText = `Commune de ${connectedUser.nom_commune || 'Inconnue'}`;
+        document.getElementById('instruction-gouverneur').innerText = `Compilez les rapports de la commune de ${connectedUser.nom_commune || ''} et déposez le PDF mensuel consolidé destiné à l'Hôtel de Ville.`;
+
+        document.getElementById('logout-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        });
+
+        // Chargement dynamique des données réelles
+        function chargerRapportsQuartiers() {
+            fetch(`http://127.0.0.1:3000/api/communes/${connectedUser.commune_id}/rapports`)
+                .then(res => res.json())
+                .then(liste => {
+                    const tbody = document.getElementById('table-rapports-body');
+                    tbody.innerHTML = ""; 
+
+                    // Calcul dynamique basé sur le nombre de lignes renvoyées par l'API
+                    const totalQuartiers = liste.length || 0;
+                    const recusCount = liste.filter(item => item.pdf_url !== null).length;
+
+                    document.getElementById('stat-quartiers').innerText = `${recusCount} / ${totalQuartiers || '--'}`;
+                    document.getElementById('stat-rapports-recus').innerText = `${recusCount} Reçus`;
+                    
+                    const enAttente = totalQuartiers - recusCount;
+                    document.getElementById('stat-rapports-attente').innerHTML = `<i class="fa-solid fa-clock"></i> ${enAttente > 0 ? enAttente : 0} Quartier${enAttente > 1 ? 's' : ''} en attente`;
+
+                    if(liste.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-slate-400 italic">Aucun rapport disponible pour cette commune.</td></tr>`;
+                        return;
+                    }
+
+                    liste.forEach(item => {
+                        const tr = document.createElement('tr');
+                        tr.className = "hover:bg-slate-50/50 dark:hover:bg-slate-900/50 transition-colors";
+
+                        // Génération visuelle des badges d'alerte selon l'état booléen (0 ou 1)
+                        let badgesIndicateurs = "";
+                        if (item.ind_insecurite == 1) badgesIndicateurs += `<span class="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm mr-1 inline-flex items-center gap-1" title="Insécurité"><i class="fa-solid fa-shield-halved"></i> Sécurité</span> `;
+                        if (item.ind_electricite == 1) badgesIndicateurs += `<span class="bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm mr-1 inline-flex items-center gap-1" title="Électricité"><i class="fa-solid fa-bolt"></i> Élec</span> `;
+                        if (item.ind_eau == 1) badgesIndicateurs += `<span class="bg-blue-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm mr-1 inline-flex items-center gap-1" title="Eau Potable"><i class="fa-solid fa-droplet"></i> Eau</span> `;
+                        if (item.ind_insalubrite == 1) badgesIndicateurs += `<span class="bg-emerald-700 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm mr-1 inline-flex items-center gap-1" title="Insalubrité"><i class="fa-solid fa-trash"></i> Propreté</span> `;
+                        if (item.ind_routes == 1) badgesIndicateurs += `<span class="bg-orange-700 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm mr-1 inline-flex items-center gap-1" title="Routes dégradées"><i class="fa-solid fa-triangle-exclamation"></i> Route</span>`;
+
+                        if (badgesIndicateurs === "") {
+                            badgesIndicateurs = `<span class="text-xs text-slate-400 italic">R.A.S (Aucun incident majeur)</span>`;
+                        }
+
+                        tr.innerHTML = `
+                            <td class="p-4">
+                                <div class="font-bold text-slate-900 dark:text-white">Quartier ${item.nom_quartier || 'Non défini'}</div>
+                                <div class="text-xs text-slate-400 truncate max-w-xs mt-0.5">${item.titre || ''}</div>
+                            </td>
+                            <td class="p-4">
+                                <div class="flex flex-wrap gap-1">${badgesIndicateurs}</div>
+                            </td>
+                            <td class="p-4 text-xs font-semibold ${item.pdf_url ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'}">
+                                <i class="fa-solid ${item.pdf_url ? 'fa-circle-check' : 'fa-circle-minus'} mr-1"></i>
+                                ${item.pdf_url ? 'PDF Disponible' : 'Non transmis'}
+                            </td>
+                            <td class="p-4 text-center space-x-2 whitespace-nowrap">
+                                ${item.pdf_url ? 
+                                    `<a href="http://127.0.0.1:3000${item.pdf_url}" target="_blank" class="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-2 rounded-xl shadow-md transition-all">Consulter</a>
+                                     <button onclick="transfererDossierAuGouverneur('${item.id}', '${item.titre}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3 py-2 rounded-xl shadow-md transition-all">Transmettre</button>` 
+                                    : 
+                                    `<button onclick="relancerQuartier('${item.id}')" class="bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs px-3 py-2 rounded-xl transition-all shadow-md">Relancer</button>`
+                                }
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                })
+                .catch(err => console.error("Erreur de chargement des rapports:", err));
+        }
+
+        function relancerQuartier(id) {
+            fetch('http://127.0.0.1:3000/api/relances', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ commune_id: connectedUser.commune_id })
+            })
+            .then(res => res.json())
+            .then(data => alert(data.message))
+            .catch(() => alert('Erreur lors de la relance.'));
+        }
+
+        // Appel au chargement initial
+        chargerRapportsQuartiers();
+
+        // Envoi de la synthèse signée au Cabinet du Gouverneur
+        document.getElementById('form-synthese-commune').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const formData = new FormData();
+            formData.append('commune_id', connectedUser.commune_id);
+            formData.append('pdfSynthese', document.getElementById('pdf-synthese').files[0]);
+
+            fetch('http://127.0.0.1:3000/api/syntheses/ajouter', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                alert(data.message);
+                document.getElementById('form-synthese-commune').reset();
+            })
+            .catch(err => {
+                console.error(err);
+                alert("Erreur lors de la transmission à l'Hôtel de Ville.");
+            });
+        });
+
+        // Écouteur de notifications Temps Réel en provenance du serveur central
+        socket.on('nouveau_rapport', (data) => {
+            alert(`📢 ALERTE : Le Chef du quartier ${data.nom_quartier || ''} vient d'envoyer un rapport officiel !`);
+            chargerRapportsQuartiers();
+        });
+
+        async function transfererDossierAuGouverneur(rapportId, titreDuRapport) {
+            alert(`Le rapport "${titreDuRapport}" a été marqué et transféré pour la centralisation du Gouverneur !`);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Bourg - Chef de Quartier</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 min-h-screen font-sans text-slate-800 dark:text-slate-100 transition-colors duration-200">
+
+    <header class="bg-white dark:bg-slate-950 text-slate-900 dark:text-white shadow-sm border-b border-slate-200 dark:border-slate-800 sticky top-0 z-50 transition-colors duration-200">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <a href="index.html" class="bg-blue-600 text-white p-2 rounded-xl font-black text-lg shadow-md shadow-blue-600/20">EB</a>
+                <div>
+                    <h1 class="text-lg font-black tracking-wide">E-BOURG</h1>
+                    <p class="text-[10px] text-blue-600 dark:text-blue-400 font-bold uppercase tracking-wider">Suivi National de Gouvernance</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <button id="theme-toggle" class="p-2 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-xl transition-all" title="Changer de thème">
+                    <i id="theme-toggle-icon" class="fa-solid fa-moon text-base"></i>
+                </button>
+                <div class="text-right hidden sm:block">
+                    <p id="chef-nom" class="text-xs font-bold text-slate-900 dark:text-slate-200">Chargement...</p>
+                    <p id="chef-juridiction" class="text-[10px] text-slate-400">Quartier -- — --</p>
+                </div>
+                <div class="h-6 w-px bg-slate-200 dark:bg-slate-800 hidden sm:block"></div>
+                <a href="#" id="logout-btn" class="text-slate-400 hover:text-red-500 transition-colors text-base" title="Déconnexion">
+                    <i class="fa-solid fa-power-off"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-6 space-y-6">
+        
+        <div class="bg-blue-600 text-white p-5 rounded-2xl shadow-xl shadow-blue-600/10 flex justify-between items-center">
+            <div>
+                <span class="text-[10px] font-bold bg-blue-500 text-white px-2.5 py-1 rounded-full uppercase tracking-wider">Formulaire Hebdomadaire</span>
+                <h2 class="text-xl font-extrabold mt-1.5">Rapport de Situation</h2>
+                <p class="text-xs text-blue-100 mt-1 opacity-90">Veuillez cocher les réalités constatées cette semaine dans votre juridiction.</p>
+            </div>
+            <div class="text-right hidden md:block">
+                <p class="text-xs font-medium opacity-75">Semaine en cours</p>
+                <p id="current-date" class="text-lg font-black tracking-wide">S03 — JUIN</p>
+            </div>
+        </div>
+
+        <form id="form-rapport-quartier" class="space-y-6">
+            
+            <div class="bg-white dark:bg-slate-950/60 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4 transition-colors duration-200">
+                <h3 class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-100 dark:border-slate-800/60 pb-2">1. Indicateurs de terrain</h3>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    
+                    <label class="flex items-center p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl cursor-pointer hover:bg-slate-100/70 dark:hover:bg-slate-800/50 transition-all group">
+                        <input type="checkbox" id="check-securite" class="w-5 h-5 rounded-lg text-blue-600 focus:ring-blue-500 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+                        <div class="ml-3.5">
+                            <span class="block text-sm font-bold text-slate-800 dark:text-slate-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">Insécurité / Banditisme</span>
+                            <span class="block text-[11px] text-slate-400 mt-0.5">Phénomènes Kuluna, cambriolages, nuisances nocturnes</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-center p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl cursor-pointer hover:bg-slate-100/70 dark:hover:bg-slate-800/50 transition-all group">
+                        <input type="checkbox" id="check-electricite" class="w-5 h-5 rounded-lg text-blue-600 focus:ring-blue-500 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+                        <div class="ml-3.5">
+                            <span class="block text-sm font-bold text-slate-800 dark:text-slate-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">Coupure d'Électricité</span>
+                            <span class="block text-[11px] text-slate-400 mt-0.5">Pannes de transformateur, délestages sévères (+48h)</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-center p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl cursor-pointer hover:bg-slate-100/70 dark:hover:bg-slate-800/50 transition-all group">
+                        <input type="checkbox" id="check-eau" class="w-5 h-5 rounded-lg text-blue-600 focus:ring-blue-500 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+                        <div class="ml-3.5">
+                            <span class="block text-sm font-bold text-slate-800 dark:text-slate-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">Pénurie d'Eau Potable</span>
+                            <span class="block text-[11px] text-slate-400 mt-0.5">Manque de pression REGIDESO, coupures prolongées</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-center p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl cursor-pointer hover:bg-slate-100/70 dark:hover:bg-slate-800/50 transition-all group">
+                        <input type="checkbox" id="check-salubrite" class="w-5 h-5 rounded-lg text-blue-600 focus:ring-blue-500 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+                        <div class="ml-3.5">
+                            <span class="block text-sm font-bold text-slate-800 dark:text-slate-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">Insalubrité Majeure</span>
+                            <span class="block text-[11px] text-slate-400 mt-0.5">Décharges sauvages d'ordures, caniveaux bouchés</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-center p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl cursor-pointer hover:bg-slate-100/70 dark:hover:bg-slate-800/50 transition-all group" style="grid-column: span 1 / span 2;">
+                        <input type="checkbox" id="check-routes" class="w-5 h-5 rounded-lg text-blue-600 focus:ring-blue-500 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950">
+                        <div class="ml-3.5">
+                            <span class="block text-sm font-bold text-slate-800 dark:text-slate-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">Routes Dégradées / Érosions</span>
+                            <span class="block text-[11px] text-slate-400 mt-0.5">Chaussées impraticables, menaces d'effondrement après pluie</span>
+                        </div>
+                    </label>
+
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-950/60 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 space-y-4 transition-colors duration-200">
+                <h3 class="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider border-b border-slate-100 dark:border-slate-800/60 pb-2">2. Rapport d'autorité complet (Fichier PDF)</h3>
+                <div class="border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl p-6 text-center hover:border-blue-500 dark:hover:border-blue-500 transition-colors bg-slate-50/50 dark:bg-slate-900/30">
+                    <i class="fa-solid fa-file-pdf text-3xl text-slate-300 dark:text-slate-700 mb-2"></i>
+                    <p class="text-sm font-bold text-slate-700 dark:text-slate-300">Sélectionnez le rapport mensuel scanné</p>
+                    <p class="text-xs text-slate-400 mt-1">Format accepté : PDF uniquement (Max 10 Mo)</p>
+                    <input type="file" id="pdf-file" accept=".pdf" required class="block w-full text-xs text-slate-500 mt-4 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 dark:file:bg-slate-800 dark:file:text-blue-400 hover:file:bg-blue-100 cursor-pointer">
+                </div>
+            </div>
+
+            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white p-4 rounded-xl font-extrabold text-sm shadow-lg shadow-blue-600/20 transition-all flex justify-center items-center space-x-2">
+                <i class="fa-solid fa-paper-plane text-xs"></i>
+                <span>Transmettre le Rapport Officiel</span>
+            </button>
+
+        </form>
+    </main>
+
+    <script>
+        // ========================================================
+        // --- LOGIQUE THÈME DARK/LIGHT ---
+        // ========================================================
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeToggleIcon = document.getElementById('theme-toggle-icon');
+        const htmlElement = document.documentElement;
+
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            htmlElement.classList.add('dark');
+            themeToggleIcon.classList.replace('fa-moon', 'fa-sun');
+        } else {
+            htmlElement.classList.remove('dark');
+            themeToggleIcon.classList.replace('fa-sun', 'fa-moon');
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            if (htmlElement.classList.contains('dark')) {
+                htmlElement.classList.remove('dark');
+                themeToggleIcon.classList.replace('fa-sun', 'fa-moon');
+                localStorage.setItem('theme', 'light');
+            } else {
+                htmlElement.classList.add('dark');
+                themeToggleIcon.classList.replace('fa-moon', 'fa-sun');
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+
+        // ========================================================
+        // --- LOGIQUE SYSTEME & TRAITEMENT DES SESSIONS (CHEF) ---
+        // ========================================================
+
+        const connectedUser = JSON.parse(localStorage.getItem('user'));
+
+        if (!connectedUser || connectedUser.role !== 'chef_quartier') {
+            alert("Accès non autorisé.");
+            window.location.href = 'index.html'; 
+        }
+
+        const socket = io('http://127.0.0.1:3000');
+        socket.emit('join_role_room', 'chef_quartier');
+
+        document.getElementById('chef-nom').innerText = connectedUser.nom_complet || "Agent de Terrain";
+        document.getElementById('chef-juridiction').innerText = `Quartier ${connectedUser.nom_quartier} — ${connectedUser.nom_commune}`;
+
+        document.getElementById('logout-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        });
+
+        // Interception et Soumission du Formulaire
+        document.getElementById('form-rapport-quartier').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            // Extraction textuelle (conserve l'historique de votre colonne "indicateur")
+            let indicateursTexte = [];
+            if(document.getElementById('check-securite').checked) indicateursTexte.push("Sécurité");
+            if(document.getElementById('check-electricite').checked) indicateursTexte.push("Électricité");
+            if(document.getElementById('check-eau').checked) indicateursTexte.push("Eau");
+            if(document.getElementById('check-salubrite').checked) indicateursTexte.push("Salubrité");
+            if(document.getElementById('check-routes').checked) indicateursTexte.push("Routes");
+
+            let principalIndicateur = indicateursTexte.length > 0 ? indicateursTexte.join(', ') : "Aucun problème";
+            const fileInput = document.getElementById('pdf-file');
+
+            // Construction de l'objet FormData global
+            const formData = new FormData();
+            formData.append('chef_id', connectedUser.id);
+            formData.append('quartier_id', connectedUser.quartier_id); 
+            formData.append('commune_id', connectedUser.commune_id);   
+            formData.append('chef_nom', connectedUser.nom_complet);
+            formData.append('nom_quartier', connectedUser.nom_quartier);
+            
+            formData.append('avenue', "Principale"); 
+            formData.append('titre', `Rapport - ${principalIndicateur}`);
+            formData.append('description', `Problèmes détectés cette semaine dans le quartier : ${principalIndicateur}`);
+            formData.append('indicateur', principalIndicateur); 
+
+            // AJOUT DES 5 COCHAGES INDIVIDUELS (Format entier binaire 0 ou 1 pour MySQL)
+            formData.append('ind_insecurite', document.getElementById('check-securite').checked ? 1 : 0);
+            formData.append('ind_electricite', document.getElementById('check-electricite').checked ? 1 : 0);
+            formData.append('ind_eau', document.getElementById('check-eau').checked ? 1 : 0);
+            formData.append('ind_insalubrite', document.getElementById('check-salubrite').checked ? 1 : 0);
+            formData.append('ind_routes', document.getElementById('check-routes').checked ? 1 : 0);
+            
+            if (fileInput.files.length > 0) {
+                formData.append('document_pdf', fileInput.files[0]);
+            }
+
+            try {
+                const response = await fetch('http://127.0.0.1:3000/api/rapports', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alert('Rapport officiel et document PDF transmis instantanément au Bourgmestre !');
+                    document.getElementById('form-rapport-quartier').reset();
+                } else {
+                    alert(data.message || 'Échec de transmission.');
+                }
+            } catch (error) {
+                console.error("Erreur serveur central:", error);
+                alert("Erreur lors de la transmission au serveur central. Vérifiez que votre serveur Node tourne bien.");
+            }
+        });
+
+        socket.on('notification_decret', (data) => {
+            alert(`${data.alerte}\nContenu : ${data.contenu ? data.contenu : 'CONFIDENTIEL (Droits de lecture insuffisants)'}`);
+        });
+    </script>
+</body>
+</html>
