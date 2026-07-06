@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-Bourg - Gouverneur</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="bg-slate-50 dark:bg-slate-900">
+
+<header class="p-4 bg-white dark:bg-slate-950 border-b">
+  <h1 class="font-bold">E-BOURG - Gouverneur</h1>
+</header>
+
+<main class="p-6">
+
+<h2 class="font-bold mb-4">Dashboard central</h2>
+
+<table class="w-full text-sm border">
+<thead>
+<tr class="bg-gray-100 dark:bg-slate-800">
+<th class="p-2">Commune</th>
+<th class="p-2">Bourgmestre</th>
+<th class="p-2">Rapports</th>
+<th class="p-2">Action</th>
+</tr>
+</thead>
+
+<tbody id="table-communes-body"></tbody>
+</table>
+
+<br>
+
+<h3 class="font-bold">Instruction</h3>
+<textarea id="instruction" class="border w-full p-2"></textarea>
+<br>
+<button onclick="envoyerInstruction()">Envoyer</button>
+
+</main>
+
+<script>
+const user = JSON.parse(localStorage.getItem("user"));
+
+if (!user || user.role !== "gouverneur") {
+  window.location.href = "index.html";
+}
+
+const socket = io("http://127.0.0.1:3001");
+socket.emit("join_role_room", "gouverneur");
+
+function loadStats() {
+  fetch("http://127.0.0.1:3001/api/gouverneur/stats-indicateurs")
+    .then(r => r.json())
+    .then(data => {
+      console.log("Stats:", data);
+    });
+}
+
+function loadCommunes() {
+  fetch("http://127.0.0.1:3001/api/communes/1/rapports")
+    .then(r => r.json())
+    .then(data => {
+      const tbody = document.getElementById("table-communes-body");
+      tbody.innerHTML = "";
+
+      const row = `
+        <tr>
+          <td class="p-2">Commune test</td>
+          <td class="p-2">Bourgmestre</td>
+          <td class="p-2">${data.length}</td>
+          <td class="p-2">OK</td>
+        </tr>
+      `;
+
+      tbody.innerHTML = row;
+    });
+}
+
+function envoyerInstruction() {
+  const message = document.getElementById("instruction").value;
+
+  socket.emit("instruction", {
+    message
+  });
+
+  alert("Instruction envoyée");
+}
+
+loadStats();
+loadCommunes();
+</script>
+
+
+
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/gouverneur.js"></script>
+  <script src="js/theme.js"></script>
+</body>
+</html>

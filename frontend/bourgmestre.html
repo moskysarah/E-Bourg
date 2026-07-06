@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Bourg - Bourgmestre</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Evite "tailwind is not defined" : le CDN charge tailwind après.
+    (function () {
+      function apply() {
+        if (window.tailwind && window.tailwind.config) {
+          window.tailwind.config.darkMode = 'class';
+        }
+      }
+      apply();
+      window.addEventListener('load', apply);
+    })();
+  </script>
+
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+
+<body class="bg-slate-50 dark:bg-slate-900">
+  <header class="p-4 bg-white dark:bg-slate-950 border-b">
+    <h1 class="font-bold">E-BOURG - Bourgmestre</h1>
+  </header>
+
+  <main class="p-6">
+    <h2 class="font-bold mb-4">Rapports de la commune</h2>
+
+    <div class="mb-4 text-sm">
+      <div id="bourg-nom"></div>
+      <div id="bourg-commune"></div>
+    </div>
+
+    <table class="w-full text-sm border">
+      <thead>
+        <tr class="bg-gray-100 dark:bg-slate-800">
+          <th class="p-2">Quartier</th>
+          <th class="p-2">Indicateurs</th>
+          <th class="p-2">PDF</th>
+          <th class="p-2">Action</th>
+        </tr>
+      </thead>
+      <tbody id="table-rapports-body"></tbody>
+    </table>
+  </main>
+
+  <script>
+    const user = JSON.parse(localStorage.getItem("user"));
+
+    if (!user || user.role !== "bourgmestre") {
+      window.location.href = "index.html";
+    }
+
+    document.getElementById("bourg-nom").innerText = user.nom_complet;
+    document.getElementById("bourg-commune").innerText = user.nom_commune;
+
+    const socket = io("http://127.0.0.1:3001");
+    socket.emit("join_role_room", "bourgmestre");
+
+    function loadRapports() {
+      fetch(`http://127.0.0.1:3001/api/communes/${user.commune_id}/rapports`)
+        .then((r) => r.json())
+        .then((data) => {
+          const tbody = document.getElementById("table-rapports-body");
+          tbody.innerHTML = "";
+
+          data.forEach((r) => {
+            let badges = "";
+            if (r.ind_insecurite) badges += "🔴 Sécurité ";
+            if (r.ind_electricite) badges += "⚡ Élec ";
+            if (r.ind_eau) badges += "💧 Eau ";
+            if (r.ind_insalubrite) badges += "🗑️ Salubrité ";
+            if (r.ind_routes) badges += "🚧 Routes ";
+
+            tbody.innerHTML += `
+              <tr>
+                <td class="p-2">${r.nom_quartier}</td>
+                <td class="p-2">${badges || "OK"}</td>
+                <td class="p-2">${r.pdf_url ? "Oui" : "Non"}</td>
+                <td class="p-2">
+                  ${r.pdf_url ? `<a href="http://127.0.0.1:3001${r.pdf_url}" target="_blank">Voir</a>` : "En attente"}
+                </td>
+              </tr>
+            `;
+          });
+        });
+    }
+
+    loadRapports();
+
+    socket.on("nouveau_rapport", () => {
+      loadRapports();
+    });
+  </script>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/bourgmestre.js"></script>
+  <script src="js/theme.js"></script>
+</body>
+</html>
+
