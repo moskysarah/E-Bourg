@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-Bourg - Login</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-100 flex items-center justify-center min-h-screen">
+
+<div class="bg-white p-6 rounded-xl w-96">
+
+<h2 class="font-bold mb-4">Connexion</h2>
+
+<form id="login-form">
+
+<input id="email" class="border p-2 w-full mb-3" placeholder="Email">
+<input id="password" type="password" class="border p-2 w-full mb-3" placeholder="Password">
+
+<button class="bg-blue-600 text-white p-2 w-full">Connexion</button>
+
+</form>
+
+</div>
+
+<script>
+document.getElementById("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  const res = await fetch("http://127.0.0.1:3001/api/auth/login", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ email, password })
+  });
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    alert(data.message);
+    return;
+  }
+
+  localStorage.setItem("user", JSON.stringify(data.user));
+
+  if (data.user.role === "gouverneur") {
+    window.location.href = "gouverneur.html";
+  }
+
+  if (data.user.role === "bourgmestre") {
+    window.location.href = "bourgmestre.html";
+  }
+
+  if (data.user.role === "chef_quartier") {
+    window.location.href = "chef-quartier.html";
+  }
+});
+</script>
+
+
+
+
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/login.js"></script>
+
+</body>
+</html>

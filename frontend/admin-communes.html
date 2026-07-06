@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Commune - E-Bourg</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        // Evite "tailwind is not defined" : le CDN charge tailwind après.
+        (function(){
+            function apply(){
+                if (window.tailwind && window.tailwind.config) {
+                    window.tailwind.config.darkMode = 'class';
+                }
+            }
+            apply();
+            window.addEventListener('load', apply);
+        })();
+    </script>
+</head>
+
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen">
+
+<!-- HEADER -->
+<header class="bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 p-4 flex justify-between items-center">
+    <h1 class="font-black text-xl">Admin Commune</h1>
+
+    <div class="flex items-center gap-4">
+        <button id="theme-toggle" class="p-2 rounded bg-slate-100 dark:bg-slate-800">
+            <i id="theme-icon" class="fa-solid fa-moon"></i>
+        </button>
+
+        <button id="logout" class="text-red-500 font-bold">
+            <i class="fa-solid fa-power-off"></i>
+        </button>
+    </div>
+</header>
+
+<!-- MAIN -->
+<main class="p-6 space-y-6">
+
+    <!-- INFO COMMUNE -->
+    <section class="bg-white dark:bg-slate-950 p-5 rounded-xl shadow">
+        <h2 class="text-lg font-bold mb-3">Informations de la Commune</h2>
+
+        <div id="commune-info" class="text-sm text-slate-600 dark:text-slate-300">
+            Chargement...
+        </div>
+    </section>
+
+    <!-- STATISTIQUES -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+        <div class="bg-blue-600 text-white p-4 rounded-xl">
+            <h3 class="text-sm">Quartiers</h3>
+            <p id="nb-quartiers" class="text-2xl font-black">0</p>
+        </div>
+
+        <div class="bg-emerald-600 text-white p-4 rounded-xl">
+            <h3 class="text-sm">Rapports reçus</h3>
+            <p id="nb-rapports" class="text-2xl font-black">0</p>
+        </div>
+
+        <div class="bg-amber-600 text-white p-4 rounded-xl">
+            <h3 class="text-sm">En attente</h3>
+            <p id="nb-attente" class="text-2xl font-black">0</p>
+        </div>
+
+    </section>
+
+    <!-- FORM AJOUT QUARTIER -->
+    <section class="bg-white dark:bg-slate-950 p-5 rounded-xl shadow space-y-3">
+        <h2 class="font-bold">Ajouter un quartier</h2>
+
+        <input id="quartier-name"
+               type="text"
+               placeholder="Nom du quartier"
+               class="w-full p-3 rounded border dark:bg-slate-900">
+
+        <button id="add-quartier"
+                class="bg-blue-600 text-white px-4 py-2 rounded font-bold">
+            Ajouter
+        </button>
+    </section>
+
+    <!-- LISTE QUARTIERS -->
+    <section class="bg-white dark:bg-slate-950 p-5 rounded-xl shadow">
+        <h2 class="font-bold mb-3">Quartiers</h2>
+
+        <ul id="quartiers-list" class="space-y-2 text-sm">
+            <!-- JS -->
+        </ul>
+    </section>
+
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+
+<script>
+const user = getUser();
+
+// sécurité accès
+if (!user || user.role !== "admin_commune") {
+    window.location.href = "login.html";
+}
+
+document.getElementById("logout").addEventListener("click", logout);
+
+// ===== LOAD COMMUNE =====
+async function loadCommune() {
+    const data = await request("/commune/" + user.commune_id);
+
+    document.getElementById("commune-info").innerHTML = `
+        <p><strong>Nom :</strong> ${data.nom}</p>
+        <p><strong>Bourgmestre :</strong> ${data.bourgmestre}</p>
+    `;
+}
+
+// ===== LOAD QUARTIERS =====
+async function loadQuartiers() {
+    const data = await request("/commune/" + user.commune_id + "/quartiers");
+
+    document.getElementById("nb-quartiers").innerText = data.length;
+
+    const list = document.getElementById("quartiers-list");
+    list.innerHTML = "";
+
+    data.forEach(q => {
+        list.innerHTML += `
+            <li class="p-2 border rounded dark:border-slate-700">
+                ${q.nom}
+            </li>
+        `;
+    });
+}
+
+// ===== ADD QUARTIER =====
+document.getElementById("add-quartier").addEventListener("click", async () => {
+    const nom = document.getElementById("quartier-name").value;
+
+    await request("/commune/quartier", {
+        method: "POST",
+        body: JSON.stringify({
+            nom,
+            commune_id: user.commune_id
+        })
+    });
+
+    loadQuartiers();
+});
+
+// INIT
+loadCommune();
+loadQuartiers();
+
+</script>
+
+</body>
+</html>

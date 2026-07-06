@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chef de Quartier</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+
+<body class="bg-slate-100 dark:bg-slate-900">
+
+<header class="p-4 bg-white dark:bg-slate-950">
+  <h1 class="font-bold">Chef de Quartier</h1>
+</header>
+
+<main class="p-6">
+
+<div id="chef-nom"></div>
+<div id="chef-juridiction"></div>
+
+<form id="form">
+
+<div>
+<label><input type="checkbox" id="sec"> Sécurité</label><br>
+<label><input type="checkbox" id="elec"> Électricité</label><br>
+<label><input type="checkbox" id="eau"> Eau</label><br>
+<label><input type="checkbox" id="sal"> Salubrité</label><br>
+<label><input type="checkbox" id="route"> Routes</label>
+</div>
+
+<br>
+
+<input type="file" id="pdf" accept="application/pdf" required>
+
+<br><br>
+
+<button type="submit">Envoyer</button>
+
+</form>
+
+</main>
+
+<script>
+const user = JSON.parse(localStorage.getItem("user"));
+
+if (!user || user.role !== "chef_quartier") {
+  window.location.href = "index.html";
+}
+
+document.getElementById("chef-nom").innerText = user.nom_complet;
+document.getElementById("chef-juridiction").innerText =
+  user.nom_quartier + " - " + user.nom_commune;
+
+const socket = io("http://127.0.0.1:3001");
+socket.emit("join_role_room", "chef_quartier");
+
+document.getElementById("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const formData = new FormData();
+
+  formData.append("chef_id", user.id);
+  formData.append("quartier_id", user.quartier_id);
+  formData.append("avenue", "Principale");
+  formData.append("titre", "Rapport hebdomadaire");
+  formData.append("description", "Rapport terrain");
+
+  formData.append("ind_insecurite", document.getElementById("sec").checked ? 1 : 0);
+  formData.append("ind_electricite", document.getElementById("elec").checked ? 1 : 0);
+  formData.append("ind_eau", document.getElementById("eau").checked ? 1 : 0);
+  formData.append("ind_insalubrite", document.getElementById("sal").checked ? 1 : 0);
+  formData.append("ind_routes", document.getElementById("route").checked ? 1 : 0);
+
+  formData.append("document_pdf", document.getElementById("pdf").files[0]);
+
+  const res = await fetch("http://127.0.0.1:3001/api/rapports", {
+    method: "POST",
+    body: formData
+  });
+
+  const data = await res.json();
+
+  if (res.ok) {
+    alert("Rapport envoyé");
+    document.getElementById("form").reset();
+  } else {
+    alert(data.message);
+  }
+});
+
+socket.on("notification_decret", (data) => {
+  alert(data.alerte);
+});
+</script>
+
+
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/bourgmestre.js"></script>
+  <script src="js/theme.js"></script>
+</body>
+</html>
