@@ -1,69 +1,77 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>E-Bourg - Login</title>
-
-<script src="https://cdn.tailwindcss.com"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Bourg - Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
 <body class="bg-slate-100 flex items-center justify-center min-h-screen">
 
-<div class="bg-white p-6 rounded-xl w-96">
+<div class="bg-white p-6 rounded-xl w-96 shadow-md">
+    <h2 class="font-bold text-xl mb-4">Connexion E-Bourg</h2>
 
-<h2 class="font-bold mb-4">Connexion</h2>
-
-<form id="login-form">
-
-<input id="email" class="border p-2 w-full mb-3" placeholder="Email">
-<input id="password" type="password" class="border p-2 w-full mb-3" placeholder="Password">
-
-<button class="bg-blue-600 text-white p-2 w-full">Connexion</button>
-
-</form>
-
+    <form id="login-form">
+        <input id="email" type="email" class="border p-2 w-full mb-3 rounded" placeholder="Email (ex: gouverneur@kinshasa.cd)" name="email" autocomplete="username" required/>
+        <input id="password" type="password" class="border p-2 w-full mb-3 rounded" placeholder="Mot de passe" name="password" autocomplete="current-password" required/>
+        <button type="submit" class="bg-blue-600 text-white p-2 w-full rounded hover:bg-blue-700 transition">Connexion</button>
+    </form>
 </div>
 
 <script>
 document.getElementById("login-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  const email = document.getElementById("email").value;
-  const password = document.getElementById("password").value;
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
 
-  const res = await fetch("http://127.0.0.1:3001/api/auth/login", {
-    method: "POST",
-    headers: {"Content-Type":"application/json"},
-    body: JSON.stringify({ email, password })
-  });
+    try {
+        const res = await fetch("http://127.0.0.1:3001/api/auth/login", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ email, password })
+        });
 
-  const data = await res.json();
+        // 1. On vérifie si la réponse est bien du JSON avant de la décoder
+        const contentType = res.headers.get("content-type");
+        if (!contentType || !contentType.includes("application/json")) {
+            alert("Erreur serveur : Le serveur n'a pas renvoyé une réponse valide. Vérifiez vos identifiants ou le code backend.");
+            return;
+        }
 
-  if (!res.ok) {
-    alert(data.message);
-    return;
-  }
+        const data = await res.json();
 
-  localStorage.setItem("user", JSON.stringify(data.user));
+        // 2. Gestion de l'échec de connexion (401, etc.)
+        if (!res.ok) {
+            alert(data.message || "Identifiants incorrects.");
+            return;
+        }
 
-  if (data.user.role === "gouverneur") {
-    window.location.href = "gouverneur.html";
-  }
+        // 3. Connexion réussie : Stockage et redirection
+        if (data.user && data.user.role) {
+            localStorage.setItem("user", JSON.stringify(data.user));
 
-  if (data.user.role === "bourgmestre") {
-    window.location.href = "bourgmestre.html";
-  }
+            if (data.user.role === "gouverneur") {
+                window.location.href = "gouverneur.html";
+            } else if (data.user.role === "bourgmestre") {
+                window.location.href = "bourgmestre.html";
+            } else if (data.user.role === "chef_quartier") {
+                window.location.href = "chef-quartier.html";
+            } else {
+                alert("Rôle utilisateur inconnu.");
+            }
+        } else {
+            alert("Données utilisateur invalides reçues du serveur.");
+        }
 
-  if (data.user.role === "chef_quartier") {
-    window.location.href = "chef-quartier.html";
-  }
+    } catch (err) {
+        console.error("Erreur de connexion:", err);
+        alert("Impossible de joindre le serveur central. Vérifiez qu'il tourne sur le port 3001.");
+    }
 });
 </script>
-
-
-
-
 
 <script src="js/api.js"></script>
 <script src="js/auth.js"></script>
