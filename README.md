@@ -1,80 +1,241 @@
-# 🌍 E-BOURG | Smart Urban Sanitation
+# 🏙️ E-BOURG | Smart Governance of Kinshasa
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Smart_City-Urban_Innovation-7c3aed?style=for-the-badge"/>
-  <img src="https://img.shields.io/badge/AI-Artificial_Intelligence-22d3ee?style=for-the-badge"/>
-  <img src="https://img.shields.io/badge/IoT-Connected_Devices-a855f7?style=for-the-badge"/>
-  <img src="https://img.shields.io/badge/Environment-Sustainability-16a34a?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/SMART_GOVERNANCE-7c3aed?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/KINSHASA-24_COMMUNES-22d3ee?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/SECURITY-ALERT_SYSTEM-red?style=for-the-badge"/>
+  <img src="https://img.shields.io/badge/DIGITAL_TRANSFORMATION-Urban_Innovation-a855f7?style=for-the-badge"/>
 </p>
 
-## 📌 About the Project
+## 🌍 About E-Bourg
 
-**E-Bourg** is an innovative smart-city project designed to improve urban sanitation and waste management in Kinshasa, Democratic Republic of the Congo.
+**E-Bourg** is a digital platform designed to modernize urban governance, administrative management and security monitoring across the 24 municipalities of Kinshasa, Democratic Republic of the Congo.
 
-The project aims to transform traditional waste management into a connected, intelligent and data-driven system by combining **Internet of Things (IoT), Artificial Intelligence (AI), geolocation and digital platforms**.
+The platform aims to connect the Governor of Kinshasa, municipal administrations, neighborhoods and local authorities through a centralized digital ecosystem.
 
-Its vision is to contribute to a cleaner, healthier and more sustainable city through real-time monitoring, citizen participation and intelligent waste collection management.
+E-Bourg facilitates communication between administrative levels, incident reporting, security alerts, citizen complaints and real-time monitoring of urban challenges.
 
----
-
-## 🎯 Objectives
-
-- Improve waste collection and urban sanitation.
-- Monitor waste bins in real time.
-- Identify overflowing bins and illegal dumping areas.
-- Optimize waste collection routes.
-- Encourage citizen participation in environmental protection.
-- Provide authorities with reliable data for decision-making.
-- Promote sustainable urban development in Kinshasa.
+The goal is to create a smarter, safer, more organized and better-connected city.
 
 ---
 
-## ✨ Key Features
+## 🎯 Project Objectives
 
-### 🗑️ Smart Waste Monitoring
-Connected bins equipped with sensors to monitor:
-- Waste filling levels.
-- Bin status.
-- Temperature variations.
-- Abnormal conditions.
+- Digitize the administration of Kinshasa's 24 municipalities.
+- Centralize information from municipalities and neighborhoods.
+- Improve communication between the Governor's office and local administrations.
+- Monitor insecurity and emergency situations.
+- Facilitate the reporting of incidents and urban problems.
+- Improve coordination between municipal authorities and neighborhood leaders.
+- Provide dashboards and statistics to support decision-making.
+- Strengthen transparency and administrative accountability.
 
-### 📍 Geolocation & Mapping
-- Locate waste bins and collection points.
-- Identify areas with sanitation problems.
-- Map reported incidents.
-- Track waste management operations.
+---
 
-### 🤖 Artificial Intelligence
-AI-powered analysis to support:
-- Waste detection and classification.
-- Identification of overflowing bins.
-- Detection of illegal dumping areas.
-- Analysis of environmental data.
-- Predictive waste collection planning.
+## 🏛️ Administrative Structure
 
-### 📱 Citizen Reporting
-A digital platform allowing citizens to:
-- Report illegal dumping.
-- Report overflowing bins.
-- Submit sanitation complaints.
-- Share the location of environmental incidents.
-- Follow the status of submitted reports.
+E-Bourg is built around a hierarchical administrative organization.
 
-### 📊 Administrative Dashboard
-A centralized dashboard for sanitation authorities to:
-- Monitor waste management activities.
-- Visualize incidents on a map.
-- Track collection operations.
-- Analyze sanitation statistics.
-- Generate reports.
-- Support operational decision-making.
+```mermaid
+flowchart TD
+    A[Gouverneur de la ville de Kinshasa] --> B[Administration centrale / Administrateur]
+    B --> C[24 Communes]
+    C --> D[Bourgs rattachés aux communes]
+    C --> E[Quartiers]
+    E --> F[Chefs de quartier]
+    F --> G[Signalements et alertes locales]
+    G --> H[Administration communale]
+    H --> A
+```
 
-### 🔔 Smart Notifications
-Automated alerts for:
-- Full waste bins.
-- Reported sanitation incidents.
-- Urgent environmental situations.
-- Collection and maintenance needs.
+### Administrative Roles
+
+| Role | Responsibilities |
+|---|---|
+| Governor | Central supervision of the 24 municipalities |
+| Central Administrator | Platform administration and coordination |
+| Municipal Administrator | Management and supervision of a municipality |
+| Bourg Manager | Management of a bourg linked to its municipality |
+| Neighborhood Chief | Monitoring and management of a neighborhood |
+| Security Services | Monitoring and handling security alerts |
+| Citizens | Reporting incidents and urban problems |
+
+---
+
+## ✨ Core Features
+
+### 🏛️ 1. Centralized Governance Dashboard
+
+The Governor's dashboard provides a global overview of Kinshasa.
+
+Features:
+
+- Overview of all 24 municipalities.
+- Municipal activity monitoring.
+- Security alerts monitoring.
+- Incident statistics.
+- Urban problem tracking.
+- Administrative reports.
+- Interactive map of Kinshasa.
+- Municipality performance indicators.
+
+---
+
+### 🗺️ 2. Municipality Management
+
+Each municipality has its own dedicated administrative space.
+
+Features:
+
+- Municipality profile.
+- Neighborhood management.
+- Bourg management and association with its municipality.
+- Administrative personnel management.
+- Local reports.
+- Incident tracking.
+- Security situation monitoring.
+- Municipality statistics.
+
+---
+
+### 🏘️ 3. Neighborhood Management
+
+Each neighborhood is associated with a municipality and managed by its designated neighborhood chief.
+
+Features:
+
+- Neighborhood information.
+- Identification of the neighborhood chief.
+- Local population information, where authorized.
+- Incident reporting.
+- Security monitoring.
+- Infrastructure problems reporting.
+- Neighborhood activity dashboard.
+
+---
+
+### 🚨 4. Security Alert System
+
+E-Bourg enables the reporting and monitoring of security incidents throughout Kinshasa.
+
+Alert categories may include:
+
+- Theft and robbery.
+- Assaults.
+- Suspicious activities.
+- Burglary.
+- Public disturbances.
+- Fire incidents.
+- Traffic accidents.
+- Other emergencies.
+
+Each alert may contain:
+
+- Alert category.
+- Description of the incident.
+- Municipality.
+- Neighborhood.
+- Location or GPS coordinates.
+- Date and time.
+- Severity level.
+- Status.
+- Supporting evidence, when appropriate.
+
+#### Alert Workflow
+
+```mermaid
+flowchart TD
+    A[Incident Reported] --> B[Alert Created]
+    B --> C[Local Verification]
+    C --> D{Alert Valid?}
+    D -->|Yes| E[Authorities Notified]
+    D -->|No| F[Rejected / False Alert]
+    E --> G[Intervention]
+    G --> H[Incident Resolved]
+    H --> I[Report Archived]
+```
+
+---
+
+### 📢 5. Citizen Reporting
+
+Citizens can report local problems through the platform.
+
+Examples:
+
+- Security incidents.
+- Illegal dumping.
+- Damaged roads.
+- Street lighting problems.
+- Flooding.
+- Water-related problems.
+- Public infrastructure damage.
+- Other community concerns.
+
+Reports are directed to the appropriate administrative level based on their location.
+
+---
+
+### 🔔 6. Notifications & Alerts
+
+The platform provides notifications to the appropriate authorities.
+
+Notifications may be triggered by:
+
+- Critical security alerts.
+- Emergency incidents.
+- New citizen reports.
+- Unresolved incidents.
+- Municipal emergencies.
+- Important administrative announcements.
+
+---
+
+### 📊 7. Statistics & Reporting
+
+E-Bourg provides analytical tools to help authorities understand the situation across Kinshasa.
+
+Examples:
+
+- Number of alerts per municipality.
+- Number of incidents per neighborhood.
+- Security incident trends.
+- Unresolved reports.
+- Response times.
+- Municipal activity statistics.
+- Monthly and annual reports.
+
+---
+
+### 🗺️ 8. Interactive Map
+
+The platform integrates geographical visualization to help authorities identify problem areas.
+
+Features:
+
+- Map of the 24 municipalities.
+- Neighborhood visualization.
+- Bourg locations.
+- Incident locations.
+- Security alert mapping.
+- Risk zones.
+- Incident density visualization.
+
+---
+
+## 🔐 User Roles & Access Control
+
+E-Bourg uses role-based access control (RBAC) to ensure that users only access information and functionalities authorized for their responsibilities.
+
+| User | Access |
+|---|---|
+| Governor | Global city dashboard and supervision |
+| Central Administrator | Platform configuration and administration |
+| Municipal Administrator | Management of their municipality |
+| Bourg Manager | Management of their assigned bourg |
+| Neighborhood Chief | Management of their assigned neighborhood |
+| Security Agent | Authorized security alerts and incident management |
+| Citizen | Reporting and tracking personal reports |
 
 ---
 
@@ -82,69 +243,60 @@ Automated alerts for:
 
 ```mermaid
 flowchart TD
-    A[Smart Waste Bins / IoT Sensors] --> B[Data Collection]
-    C[Citizen Mobile / Web App] --> D[Incident Reporting]
-    B --> E[Backend API]
-    D --> E
-    E --> F[Database]
-    E --> G[AI Analysis Engine]
-    G --> H[Alerts and Notifications]
-    F --> I[Admin Dashboard]
-    G --> I
-    I --> J[Sanitation Authorities]
+    A[Citizens] --> B[E-Bourg Web / Mobile Platform]
+    C[Neighborhood Chiefs] --> B
+    D[Municipal Administrations] --> B
+    E[Security Services] --> B
+    B --> F[Backend API]
+    F --> G[Authentication & RBAC]
+    F --> H[Database]
+    F --> I[Alert Management System]
+    F --> J[Geolocation Services]
+    H --> K[Governor Dashboard]
+    I --> K
+    J --> K
+    K --> L[Decision Making & Coordination]
 ```
 
 ---
 
 ## 🛠️ Technologies
 
-| Technology | Role |
+| Technology | Purpose |
 |---|---|
-| React / Next.js | Frontend web interface |
-| Python / FastAPI | Backend and REST API |
-| PostgreSQL | Database |
-| Python / Machine Learning | AI analysis |
-| IoT / ESP32 | Sensor connectivity |
-| MQTT | IoT communication |
-| GPS | Geolocation |
-| Git & GitHub | Version control |
-
-> Technologies may evolve as the project progresses.
-
----
-
-## 🌱 Impact
-
-E-Bourg aims to contribute to:
-
-- 🌿 A cleaner urban environment.
-- 🏙️ Smarter city management.
-- ♻️ Improved waste collection efficiency.
-- 👥 Greater citizen engagement.
-- 📊 Data-driven environmental decisions.
-- 🌍 Sustainable development.
+| React / Next.js | Frontend |
+| TypeScript | Type-safe development |
+| Python / FastAPI or Node.js | Backend API |
+| PostgreSQL | Relational database |
+| PostGIS | Geographic data management |
+| Leaflet / Mapbox | Interactive mapping |
+| JWT | Authentication |
+| RBAC | Access control |
+| REST API | Communication between services |
+| Git / GitHub | Version control |
 
 ---
 
-## 🚀 Vision
+## 🌐 Vision
 
-Our vision is to develop a scalable smart sanitation solution capable of supporting the management of waste across the **24 municipalities of Kinshasa**, with the potential to expand to other cities.
+E-Bourg aims to become a digital governance platform for the management, monitoring and coordination of Kinshasa's 24 municipalities.
 
-E-Bourg is more than a technological project. It is a contribution to environmental protection, public health and the digital transformation of urban communities.
+By connecting municipal administrations, neighborhood chiefs, security services and citizens, the platform promotes a more responsive, transparent and data-driven administration.
+
+**A connected city. A safer community. A smarter administration.**
 
 ---
 
-## 👩‍💻 Project Developer
+## 👩‍💻 Project
 
-**Sarah Ngoya**
+**Developer:** Sarah Ngoya  
+**Project:** E-Bourg – Smart Urban Governance  
+**Location:** Kinshasa, Democratic Republic of the Congo
 
-Full Stack Developer | Cybersecurity Enthusiast | AI & Digital Innovation
-
-- GitHub: [@moskysarah](https://github.com/moskysarah)
-- Project: [E-Bourg Repository](https://github.com/moskysarah/E-Bourg)
+GitHub Repository: [E-Bourg](https://github.com/moskysarah/E-Bourg)
 
 ---
 
 <p align="center">
-  <b>Building a cleaner city through technology. 🌍</b>
+  <b>Connecting communities. Strengthening governance. Building a smarter Kinshasa. 🇨🇩</b>
 </p>
